@@ -503,20 +503,20 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   window.fazerLoginEmail = async () => {
       if(!window.supabaseGlobal) return;
-      const username = document.getElementById('auth-username').value.trim();
+      const identificador = document.getElementById('auth-username').value.trim();
       const senha = document.getElementById('auth-senha').value;
       const msg = document.getElementById('auth-msg');
       
-      if(!username || !senha) { msg.style.color = "#ef4444"; msg.innerText = "Preencha o usuário e a senha."; return; }
+      if(!identificador || !senha) { msg.style.color = "#ef4444"; msg.innerText = "Preencha o usuário ou e-mail e a senha."; return; }
       msg.style.color = "var(--muted)"; msg.innerText = "Entrando...";
 
-      const email = usernameParaEmail(username);
+      const email = identificador.includes('@') ? identificador : usernameParaEmail(identificador);
       const { data, error } = await window.supabaseGlobal.auth.signInWithPassword({ email, password: senha });
 
       if(error) { 
           msg.style.color = "#ef4444";
           if(error.message === "Invalid login credentials") {
-              msg.innerText = "Usuário ou senha incorretos. Se você criou a conta antes da atualização do site, crie uma nova conta com o mesmo nome de usuário.";
+              msg.innerText = "Usuário, e-mail ou senha incorretos.";
           } else {
               msg.innerText = error.message;
           }
