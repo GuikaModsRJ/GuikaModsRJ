@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ff7417">
+<title>Painel Admin - Guika Mods RJ</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pages/admin.css?v=20261030-1">
+<link rel="stylesheet" href="css/theme-refresh.css?v=20261030-1">
+</head>
+<body class="site-refresh site-admin">
+
+<main id="login" class="card admin-login" aria-labelledby="admin-login-title">
+  <h1 id="admin-login-title">🔐 Login Administrativo</h1>
+  <p>Acesse para gerenciar a Guika Mods RJ.</p>
+  <label for="email">E-mail administrativo</label>
+  <input type="email" id="email" placeholder="seu@email.com" autocomplete="username">
+  <label for="senha">Senha</label>
+  <input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password">
+  <button id="btnEntrar" class="btn-login">Acessar Painel</button>
+  <p id="erro" class="admin-login-error" role="alert" aria-live="assertive"></p>
+</main>
+
+<div id="admin" class="admin-container is-hidden">
+  <!-- Banner de segurança - só aparece para o admin logado -->
+  <div id="security-banner" class="security-banner is-hidden" role="note">
+    <strong>⚠️ Lembrete de Segurança</strong>
+    <p>Verifique se as <b>Row Level Security (RLS) Policies</b> estão ativas no Supabase para todas as tabelas.</p>
+  </div>
+
+
+  
+  <header class="header-admin">
+    <!-- Esquerda: Voltar ao Site -->
+    <div class="header-admin-start">
+      <a href="index.html" target="guika-site" class="back-to-site">← Abrir Site</a>
+    </div>
+    <!-- Centro: Título -->
+    <div class="header-admin-title">
+      <h1>Painel Admin</h1>
+      <span id="adminEmailLabel"></span>
+    </div>
+    <!-- Direita: Sair -->
+    <div class="header-admin-end">
+      <button id="btnSair" class="btn-cancel admin-logout">Sair</button>
+    </div>
+  </header>
+
+  <nav class="admin-nav" aria-label="Seções do painel">
+    <button type="button" class="admin-nav-btn active" data-admin-target="admin-overview">Visão geral</button>
+    <button type="button" class="admin-nav-btn" data-admin-target="admin-form-section">Novo mod</button>
+    <button type="button" class="admin-nav-btn" data-admin-target="admin-mods-section">Mods publicados</button>
+    <button type="button" class="admin-nav-btn" data-admin-target="admin-media-section">Imagens</button>
+    <button type="button" class="admin-nav-btn" data-admin-target="admin-messages-section">Mensagens <span class="nav-count" id="nav-msg-count" hidden>0</span></button>
+  </nav>
+
+  <section id="admin-overview" class="admin-section active" aria-labelledby="overview-title">
+    <div class="section-heading">
+      <div><span class="section-kicker">PAINEL DE CONTROLE</span><h2 id="overview-title">Visão geral</h2></div>
+      <p>Acompanhe o conteúdo e acesse rapidamente as tarefas mais usadas.</p>
+    </div>
+    <div class="admin-stats">
+      <article class="stat-card"><span class="stat-icon">▦</span><div><strong id="stat-total-mods">0</strong><span>Mods publicados</span></div></article>
+      <article class="stat-card"><span class="stat-icon">★</span><div><strong id="stat-destaques">0</strong><span>Em destaque</span></div></article>
+      <article class="stat-card"><span class="stat-icon">✉</span><div><strong id="stat-mensagens">0</strong><span>Mensagens</span></div></article>
+      <article class="stat-card"><span class="stat-icon">!</span><div><strong id="stat-pendentes">0</strong><span>Aguardando resposta</span></div></article>
+      <article class="stat-card"><span class="stat-icon">◉</span><div><strong id="stat-views">0</strong><span>Visualizações</span></div></article>
+      <article class="stat-card"><span class="stat-icon">♥</span><div><strong id="stat-likes">0</strong><span>Curtidas</span></div></article>
+    </div>
+    <div class="quick-actions card">
+      <div><h3>Ações rápidas</h3><p>Escolha o que deseja gerenciar.</p></div>
+      <div class="quick-action-buttons">
+        <button type="button" class="quick-action primary" data-admin-target="admin-form-section">＋ Adicionar mod</button>
+        <button type="button" class="quick-action" data-admin-target="admin-mods-section">Gerenciar mods</button>
+        <button type="button" class="quick-action" data-admin-target="admin-messages-section">Ver mensagens</button>
+      </div>
+    </div>
+    <div class="admin-insight card" id="adminInsight">
+      <span class="section-kicker">DESTAQUE DO CATÁLOGO</span>
+      <h3 id="insight-title">Aguardando dados</h3>
+      <p id="insight-text">O mod com maior alcance aparecerá aqui.</p>
+    </div>
+  </section>
+
+  <section id="admin-form-section" class="admin-section" aria-labelledby="form-section-title">
+  <div class="section-heading">
+    <div><span class="section-kicker">PUBLICAÇÃO</span><h2 id="form-section-title">Adicionar novo mod</h2></div>
+    <p>Preencha as informações e publique o conteúdo no site.</p>
+  </div>
+  <div class="card admin-form-card">
+    <form id="modForm">
+      <div class="form-block">
+        <div class="form-block-title"><span>01</span><div><strong>Informações principais</strong><small>Nome e apresentação do mod.</small></div></div>
+        <div class="form-grid two-columns">
+          <div><label for="titulo">Título do Mod</label><input type="text" id="titulo" placeholder="Ex: Honda XRE 300" maxlength="100" required></div>
+          <div><label for="tituloTopo">Título Topo (Opcional)</label><input type="text" id="tituloTopo" placeholder="Ex: Detalhes do Mod" maxlength="100"></div>
+        </div>
+      </div>
+
+      <div class="form-block">
+        <div class="form-block-title"><span>02</span><div><strong>Imagem de capa</strong><small>Use uma URL ou envie o arquivo diretamente.</small></div></div>
+        <div class="form-grid two-columns">
+          <div><label for="img">URL da Imagem</label><input type="url" id="img" placeholder="https://..."></div>
+          <div><label for="imgUpload">Ou Upload de Imagem</label><input type="file" id="imgUpload" accept="image/jpeg,image/png,image/webp,image/avif" class="file-input"></div>
+        </div>
+        <div id="imgPreview" class="preview"></div>
+      </div>
+
+      <div class="form-block">
+        <div class="form-block-title"><span>03</span><div><strong>Downloads e descrição</strong><small>Informe os servidores e os detalhes do conteúdo.</small></div></div>
+        <span class="field-group-label">Links de Download</span>
+        <div class="download-grid">
+          <div><label class="sr-only" for="downloadMediafire">Link MediaFire</label><input type="url" id="downloadMediafire" placeholder="Link MediaFire"></div>
+          <div><label class="sr-only" for="downloadMega">Link MEGA</label><input type="url" id="downloadMega" placeholder="Link MEGA"></div>
+          <div><label class="sr-only" for="downloadDrive">Link Google Drive</label><input type="url" id="downloadDrive" placeholder="Link Google Drive"></div>
+        </div>
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" placeholder="Descreva os detalhes do mod..." rows="5" maxlength="5000" required></textarea>
+      </div>
+
+      <div class="form-block">
+        <div class="form-block-title"><span>04</span><div><strong>Publicação</strong><small>Defina data, categoria e destaque.</small></div></div>
+        <div class="form-grid two-columns">
+          <div><label for="data">Data de Lançamento</label><input type="date" id="data" required></div>
+          <div>
+            <label for="categoria">Categoria</label>
+            <select id="categoria" required>
+              <option value="">Selecione...</option>
+              <option value="motos">Motos</option>
+              <option value="mapas">Mods pro Mapa</option>
+              <option value="pecas">Peças Zmodler</option>
+              <option value="personagens">Mods de Personagem</option>
+              <option value="outros">Outros Mods</option>
+            </select>
+          </div>
+        </div>
+        <div class="checkbox-wrapper">
+            <input type="checkbox" id="destaque">
+            <label for="destaque">🔥 Marcar como POPULAR (Destaque na Home)</label>
+        </div>
+        <div id="workflowFields" class="workflow-fields is-hidden">
+          <div class="workflow-notice">Recursos avançados do catálogo ativos no Supabase.</div>
+          <div class="form-grid three-columns">
+            <div><label for="status">Status</label><select id="status"><option value="published">Publicado</option><option value="draft">Rascunho</option><option value="hidden">Oculto</option><option value="archived">Arquivado</option></select></div>
+            <div><label for="versao">Versão</label><input type="text" id="versao" maxlength="40" placeholder="Ex: 1.2"></div>
+            <div><label for="autor">Autor original</label><input type="text" id="autor" maxlength="120"></div>
+          </div>
+          <label for="creditos">Créditos</label><textarea id="creditos" rows="3" maxlength="2000"></textarea>
+          <div class="form-grid two-columns">
+            <div><label for="compatibilidade">Compatibilidade</label><input type="text" id="compatibilidade" maxlength="160" placeholder="Ex: GTA SA 1.0"></div>
+            <div><label for="requisitos">Requisitos</label><input type="text" id="requisitos" maxlength="300"></div>
+          </div>
+          <label for="instalacao">Instruções de instalação</label><textarea id="instalacao" rows="4" maxlength="3000"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">Adicionar Mod</button>
+        <button type="button" class="btn-secondary" id="btnPreviewMod">Pré-visualizar</button>
+        <button type="button" class="btn-secondary is-hidden" id="btnRestaurarRascunho">Restaurar rascunho</button>
+      </div>
+      <p class="draft-status" id="draftStatus" aria-live="polite"></p>
+    </form>
+  </div>
+  </section>
+
+  <section id="admin-mods-section" class="admin-section" aria-labelledby="mods-section-title">
+  <div class="section-heading">
+    <div><span class="section-kicker">CONTEÚDO</span><h2 id="mods-section-title">Mods publicados</h2></div>
+    <p>Pesquise, edite ou remova conteúdos cadastrados.</p>
+  </div>
+  <div class="toolbar">
+    <div class="search-container"><span class="search-icon" aria-hidden="true">🔍</span><label class="sr-only" for="searchTable">Pesquisar mods publicados</label><input type="search" id="searchTable" placeholder="Pesquisar mod por nome..."></div>
+    <div class="mods-view-switch" role="group" aria-label="Visualização dos mods">
+      <button type="button" class="mods-view-btn active" data-mod-view="complete" title="Exibir cards com imagens">▦ Completa</button>
+      <button type="button" class="mods-view-btn" data-mod-view="simple" title="Exibir lista sem imagens">☷ Simplificada</button>
+    </div>
+    <button type="button" class="toolbar-new" data-admin-target="admin-form-section">＋ Novo mod</button>
+  </div>
+  <div id="listaMods" class="admin-mods-grid" aria-live="polite"></div>
+  <div class="pagination is-hidden" id="paginacaoControls">
+    <button class="btn-page" id="btnPrev">← Anterior</button><span id="pageInfo" class="page-info" aria-live="polite"></span><button class="btn-page" id="btnNext">Próximo →</button>
+  </div>
+  </section>
+
+  <section id="admin-media-section" class="admin-section" aria-labelledby="media-section-title">
+    <div class="section-heading">
+      <div><span class="section-kicker">BIBLIOTECA</span><h2 id="media-section-title">Imagens enviadas</h2></div>
+      <p>Reutilize arquivos do Storage ou remova imagens que não estejam mais em uso.</p>
+    </div>
+    <div class="toolbar media-toolbar">
+      <p id="media-summary" class="media-summary">Abra esta seção para carregar as imagens.</p>
+      <button type="button" class="toolbar-new" id="btnReloadMedia">Atualizar biblioteca</button>
+    </div>
+    <div id="media-grid" class="media-grid" aria-live="polite"></div>
+  </section>
+
+  <!-- ====== SEÇÃO DE MENSAGENS ====== -->
+  <section id="admin-messages-section" class="admin-section" aria-labelledby="titulo-mensagens">
+  <div class="section-heading">
+    <div><span class="section-kicker">ATENDIMENTO</span><h2 id="titulo-mensagens">Mensagens de contato <span class="badge-count is-hidden" id="badge-nao-lidas">0</span></h2></div>
+    <p>Acompanhe solicitações, marque como lidas e envie respostas.</p>
+  </div>
+
+  <div class="msgs-filtros">
+    <button class="filtro-btn active" data-filtro="todas">Todas</button>
+    <button class="filtro-btn" data-filtro="nao_lidas">Não lidas</button>
+    <button class="filtro-btn" data-filtro="aguardando">Aguardando resposta</button>
+    <button class="filtro-btn" data-filtro="respondidas">Respondidas</button>
+  </div>
+
+  <div id="lista-mensagens"></div>
+  <div id="msgs-vazio">Nenhuma mensagem encontrada.</div>
+  </section>
+
+</div>
+
+<dialog id="modPreviewDialog" class="admin-preview-dialog" aria-labelledby="previewDialogTitle">
+  <div class="admin-preview-header">
+    <div><span class="section-kicker">PRÉ-VISUALIZAÇÃO</span><h2 id="previewDialogTitle">Como o card ficará</h2></div>
+    <button type="button" id="btnFecharPreview" class="preview-close" aria-label="Fechar pré-visualização">×</button>
+  </div>
+  <div id="modPreviewContent"></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config/supabase.js"></script>
+<script src="js/utils/storage.js"></script>
+<script src="js/utils/sanitizers.js"></script>
+<script src="js/modules/feedback.js"></script>
+<script src="js/admin/media-library.js"></script>
+<script src="js/pages/admin.js?v=20261030-1"></script>
+</body>
+</html>

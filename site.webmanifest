@@ -1,0 +1,12 @@
+{
+  "name": "Guika Mods RJ",
+  "short_name": "GuikaModsRJ",
+  "description": "Mods, tutoriais e conteúdo sobre GTA San Andreas.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#ff7417",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

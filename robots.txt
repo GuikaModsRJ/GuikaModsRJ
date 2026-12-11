@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /painel-gk7x2.html
+
+Sitemap: https://guikamodsrj.github.io/GuikaModsRJ/sitemap.xml
