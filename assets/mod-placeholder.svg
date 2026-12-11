@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-label="Imagem do mod indisponível">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#121317"/><stop offset="1" stop-color="#202126"/></linearGradient></defs>
+  <rect width="720" height="420" fill="url(#g)"/>
+  <circle cx="360" cy="185" r="72" fill="none" stroke="#ff7417" stroke-width="8" opacity=".72"/>
+  <path d="M310 220l42-48 32 34 24-22 42 48H294z" fill="#ff7417" opacity=".58"/>
+  <text x="360" y="300" text-anchor="middle" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="24">Guika Mods RJ</text>
+</svg>
